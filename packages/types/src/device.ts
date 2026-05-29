@@ -19,3 +19,7 @@ export type CliToolStatus = {
   available: boolean;
   error: string | null;
 };
+
+export type ReloadCommand = {
+  type: 'reload';
+};

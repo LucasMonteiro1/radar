@@ -19,6 +19,7 @@ export type {
   DetectedDevice,
   Device,
   CliToolStatus,
+  ReloadCommand,
 } from './device';
 export type { RadarMessage, RadarCommand } from './radarMessage';
 export type { PerformanceMetricMessage } from './performance';

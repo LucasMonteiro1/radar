@@ -26,6 +26,7 @@ import type {
   StateActionMessage,
   StateGetCommand,
 } from './stateManagement';
+import type { ReloadCommand } from './device';
 
 export type RadarMessage =
   | ConsoleMessage
@@ -48,5 +49,6 @@ export type RadarCommand =
   | StopProfilingCommand
   | ReloadAndProfileCommand
   | ProfilingStatusCommand
+  | ReloadCommand
   | StorageCommand
   | StateGetCommand;
