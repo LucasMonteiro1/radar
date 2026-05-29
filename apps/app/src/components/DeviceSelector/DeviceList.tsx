@@ -14,6 +14,8 @@ type DeviceListProps = {
   onSelect: (id: string) => void;
   onClose: () => void;
   cliToolStatuses: CliToolStatus[];
+  anchorTop: number;
+  anchorLeft: number;
 };
 
 const STATUS_ORDER: DeviceConnectionStatus[] = [
@@ -33,6 +35,8 @@ export const DeviceList = ({
   onSelect,
   onClose,
   cliToolStatuses,
+  anchorTop,
+  anchorLeft,
 }: DeviceListProps) => {
   const ref = useClickOutside<HTMLDivElement>(onClose);
 
@@ -47,7 +51,8 @@ export const DeviceList = ({
   return (
     <div
       ref={ref}
-      className="absolute top-full mt-1 left-0 bg-bg-elevated border border-border-default rounded-md shadow-lg py-1 min-w-[240px] z-dropdown"
+      className="fixed bg-bg-elevated border border-border-default rounded-md shadow-lg py-1 min-w-[240px]"
+      style={{ top: anchorTop, left: anchorLeft, zIndex: 9999 }}
     >
       {groupedDevices.length === 0 && (
         <div className="px-3 py-3 text-detail text-text-disabled text-center">

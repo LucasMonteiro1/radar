@@ -395,7 +395,9 @@ app.whenReady().then(() => {
   createTray();
 
   if (win) {
-    const detection = startDeviceDetection(win);
+    const detection = startDeviceDetection(win, () => {
+      wsHandle?.reconcileDetectedDevices(detection.getDetectedDevices());
+    });
     cleanupDeviceDetection = detection.cleanup;
 
     const db = getDatabase();

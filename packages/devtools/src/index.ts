@@ -23,21 +23,39 @@ import type { RadarConfig } from './config';
 export type { RadarConfig } from './config';
 
 const reloadApp = () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const g = globalThis as Record<string, any>;
+
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-require-imports
     const RN = require('react-native') as Record<string, any>;
+
+    // Path 1: DevSettings (standard debug builds)
     if (RN.DevSettings?.reload) {
       RN.DevSettings.reload();
+      return;
+    }
+
+    // Path 2: NativeModules.DevSettings (older RN / some release builds)
+    if (RN.NativeModules?.DevSettings?.reload) {
+      RN.NativeModules.DevSettings.reload();
+      return;
     }
   } catch {
-    // Fallback: try TurboModules directly
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const g = globalThis as Record<string, any>;
-    const DevSettings = g.__turboModuleProxy?.('DevSettings');
-    if (DevSettings?.reload) {
-      DevSettings.reload();
-    }
+    // RN require failed — continue to fallbacks
   }
+
+  // Path 3: TurboModules directly
+  const DevSettingsTurbo = g.__turboModuleProxy?.('DevSettings');
+  if (DevSettingsTurbo?.reload) {
+    DevSettingsTurbo.reload();
+    return;
+  }
+
+  // All paths failed — log so it shows up in the Radar console panel
+  console.warn(
+    '[radar] reload: DevSettings not available — app may not be running in debug mode',
+  );
 };
 
 const getProjectRoot = (config: RadarConfig): string | undefined => {
@@ -129,6 +147,8 @@ export const init = (config: RadarConfig = {}) => {
     } else if (command.type === 'stopProfiling') {
       profiler.stopProfiling();
     } else if (command.type === 'reloadAndProfile') {
+      reloadApp();
+    } else if (command.type === 'reload') {
       reloadApp();
     } else if (command.type === 'profilingStatus') {
       if (!command.isProfiling) {

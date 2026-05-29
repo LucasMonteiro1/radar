@@ -290,6 +290,10 @@ const reloadAndProfileCommandSchema = z.object({
   type: z.literal('reloadAndProfile'),
 });
 
+const reloadCommandSchema = z.object({
+  type: z.literal('reload'),
+});
+
 const profilingStatusCommandSchema = z.object({
   type: z.literal('profilingStatus'),
   isProfiling: z.boolean(),
@@ -337,6 +341,7 @@ export const radarCommandSchema = z.discriminatedUnion('type', [
   startProfilingCommandSchema,
   stopProfilingCommandSchema,
   reloadAndProfileCommandSchema,
+  reloadCommandSchema,
   profilingStatusCommandSchema,
   storageGetAllCommandSchema,
   storageSetCommandSchema,

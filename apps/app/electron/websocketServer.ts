@@ -23,6 +23,7 @@ export type WebSocketServerHandle = {
   getConnectedDeviceIds: () => string[];
   getDevice: (deviceId: string) => ConnectedDevice | undefined;
   getFirstProjectRoot: () => string | null;
+  reconcileDetectedDevices: (detected: DetectedDevice[]) => void;
   sendToDevice: (deviceId: string, data: string) => void;
   close: () => void;
 };
@@ -452,6 +453,36 @@ export const startWebSocketServer = (
         }
       }
       return null;
+    },
+    reconcileDetectedDevices: (detected: DetectedDevice[]) => {
+      // When CLI detects a device after the SDK has already connected (timing
+      // race), the device was registered under message.deviceId (SDK UUID).
+      // Re-map it to the CLI id (udid/serial) so sendToDevice works correctly.
+      for (const detectedDevice of detected) {
+        if (connectedDevices.has(detectedDevice.id)) continue;
+
+        // Find a connected device with matching platform + osVersion
+        for (const [registeredId, connectedDevice] of connectedDevices) {
+          if (
+            connectedDevice.platform === detectedDevice.platform &&
+            connectedDevice.osVersion === detectedDevice.osVersion
+          ) {
+            // Re-register under the CLI id
+            connectedDevices.delete(registeredId);
+            socketToDeviceId.set(connectedDevice.socket, detectedDevice.id);
+            connectedDevices.set(detectedDevice.id, {
+              ...connectedDevice,
+              deviceId: detectedDevice.id,
+              deviceName: detectedDevice.name,
+            });
+            console.log(
+              `[radar] Reconciled device id: ${registeredId} → ${detectedDevice.id}`,
+            );
+            sendConnectedDevices();
+            break;
+          }
+        }
+      }
     },
     sendToDevice: (deviceId: string, data: string) => {
       const device = connectedDevices.get(deviceId);

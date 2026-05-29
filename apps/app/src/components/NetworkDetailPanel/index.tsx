@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useCallback, useState } from 'react';
+import { Copy, Check, Terminal } from 'lucide-react';
 
 import { DetailRow } from '../DetailRow';
 import { DetailSection } from '../DetailSection';
 import { ValueRenderer } from '../ValueRenderer';
 import { ResponseBodyRenderer } from '../ResponseBodyRenderer';
-import { formatTime, formatDuration } from '../../utils';
+import { formatTime, formatDuration, buildCurlCommand } from '../../utils';
 import { METHOD_COLORS } from '../../utils/methodColors';
 import { statusColor } from '../../utils/statusColor';
 import type { NetworkEntry } from '../../types';
@@ -12,6 +13,7 @@ import type { NetworkEntry } from '../../types';
 type NetworkDetailPanelProps = {
   request: NetworkEntry;
   onClose: () => void;
+  width?: number;
 };
 
 const stringifyBody = (body: unknown): string =>
@@ -50,7 +52,10 @@ const getGraphQLQuery = (body: unknown): string | null => {
 export const NetworkDetailPanel = ({
   request,
   onClose,
+  width,
 }: NetworkDetailPanelProps) => {
+  const [curlCopied, setCurlCopied] = useState(false);
+
   const queryParams = useMemo(
     () => parseQueryParams(request.url),
     [request.url],
@@ -59,6 +64,15 @@ export const NetworkDetailPanel = ({
     () => (request.graphql ? getGraphQLQuery(request.requestBody) : null),
     [request.graphql, request.requestBody],
   );
+
+  const curlCommand = useMemo(() => buildCurlCommand(request), [request]);
+
+  const handleCopyCurl = useCallback(() => {
+    navigator.clipboard.writeText(curlCommand).then(() => {
+      setCurlCopied(true);
+      setTimeout(() => setCurlCopied(false), 1500);
+    });
+  }, [curlCommand]);
 
   const methodLabel = request.graphql
     ? request.graphql.operationType.toUpperCase()
@@ -78,7 +92,10 @@ export const NetworkDetailPanel = ({
   })();
 
   return (
-    <div className="w-[var(--detail-panel-width)] overflow-auto p-4 shrink-0">
+    <div
+      className="overflow-auto p-4 shrink-0"
+      style={{ width: width ? `${width}px` : 'var(--detail-panel-width)' }}
+    >
       <div className="flex justify-between items-center mb-4">
         <span className="text-sm font-semibold">Request Detail</span>
         <button
@@ -115,6 +132,26 @@ export const NetworkDetailPanel = ({
           </span>
         )}
       </div>
+
+      {/* Copy as cURL button */}
+      <button
+        type="button"
+        onClick={handleCopyCurl}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 mb-4 rounded-md bg-bg-elevated border border-border-subtle text-xs text-text-secondary cursor-pointer hover:bg-bg-overlay hover:text-text-primary transition-colors w-full justify-center"
+      >
+        {curlCopied ? (
+          <>
+            <Check size={13} className="text-status-success" />
+            <span className="text-status-success">Copied!</span>
+          </>
+        ) : (
+          <>
+            <Terminal size={13} />
+            <span>Copy as cURL</span>
+            <Copy size={11} className="ml-auto opacity-50" />
+          </>
+        )}
+      </button>
 
       {/* URL */}
       <DetailSection title="URL" copyText={request.url}>

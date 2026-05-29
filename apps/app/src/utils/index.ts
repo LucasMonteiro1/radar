@@ -20,3 +20,4 @@ export { getMetricColor } from './getMetricColor';
 export { formatMemory } from './formatMemory';
 export type { FlatProfilerComponent } from './flattenProfilerComponents';
 export { flattenProfilerComponents } from './flattenProfilerComponents';
+export { buildCurlCommand } from './buildCurlCommand';
